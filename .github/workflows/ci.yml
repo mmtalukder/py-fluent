@@ -44,10 +44,10 @@ jobs:
     name: Documentation Style Check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: 3.11
 
@@ -72,7 +72,7 @@ jobs:
     name: "Run commit style checks"
     runs-on: ubuntu-latest
     steps:
-      - uses: ansys/actions/commit-style@v6
+      - uses: ansys/actions/commit-style@v10
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -80,7 +80,7 @@ jobs:
     name: "Run branch name style checks"
     runs-on: ubuntu-latest
     steps:
-      - uses: ansys/actions/branch-name-style@v6
+      - uses: ansys/actions/branch-name-style@v10
 
   test-import:
     name: Build and Smoke tests
@@ -97,7 +97,7 @@ jobs:
             os: macos-latest
     steps:
       - name: Build wheelhouse and perform smoke test
-        uses: ansys/actions/build-wheelhouse@v6
+        uses: ansys/actions/build-wheelhouse@v10
         with:
           library-name: ${{ env.PACKAGE_NAME }}
           operating-system: ${{ matrix.os }}
@@ -111,10 +111,10 @@ jobs:
       DOC_DEPLOYMENT_IMAGE_TAG: v24.1.0
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.10'
 
@@ -124,7 +124,7 @@ jobs:
           sudo apt-get install pandoc libegl1 make xvfb libfontconfig1 libxrender1 libxkbcommon-x11-0 -y
 
       - name: Cache pip
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.cache/pip
           key: Python-${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('pyproject.toml') }}
@@ -141,7 +141,7 @@ jobs:
         id: version
 
       - name: Cache API Code
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         id: cache-api-code
         with:
           path: |
@@ -183,7 +183,7 @@ jobs:
           make install > /dev/null
 
       - name: Cache examples
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: doc/source/examples
           key: Examples-v${{ env.RESET_EXAMPLES_CACHE }}-${{ steps.version.outputs.PYFLUENT_VERSION }}-${{ env.DOC_DEPLOYMENT_IMAGE_TAG }}-${{ hashFiles('examples/**', 'doc/source/conf.py') }}
@@ -206,7 +206,7 @@ jobs:
           popd
 
       - name: Upload HTML Documentation
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: HTML-Documentation-tag-${{ env.DOC_DEPLOYMENT_IMAGE_TAG }}
           path: HTML-Documentation-tag-${{ env.DOC_DEPLOYMENT_IMAGE_TAG }}.zip
@@ -219,15 +219,15 @@ jobs:
     runs-on: [self-hosted, pyfluent]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: ${{ env.MAIN_PYTHON_VERSION }}
 
       - name: Cache pip
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.cache/pip
           key: Python-${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('pyproject.toml') }}
@@ -247,7 +247,7 @@ jobs:
         id: version
 
       - name: Cache 22.2 API Code
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         id: cache-222-api-code
         with:
           path:
@@ -289,7 +289,7 @@ jobs:
           python -c "from ansys.fluent.core.generated.solver.settings_222 import SHASH; print(f'SETTINGS_HASH = {SHASH}')"
 
       - name: Cache 23.1 API Code
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         id: cache-231-api-code
         with:
           path:
@@ -324,7 +324,7 @@ jobs:
           python -c "from ansys.fluent.core.generated.solver.settings_231 import SHASH; print(f'SETTINGS_HASH = {SHASH}')"
 
       - name: Cache 23.2 API Code
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         id: cache-232-api-code
         with:
           path:
@@ -359,7 +359,7 @@ jobs:
           python -c "from ansys.fluent.core.generated.solver.settings_232 import SHASH; print(f'SETTINGS_HASH = {SHASH}')"
 
       - name: Cache 24.1 API Code
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         id: cache-241-api-code
         with:
           path:
@@ -394,7 +394,7 @@ jobs:
           python -c "from ansys.fluent.core.generated.solver.settings_241 import SHASH; print(f'SETTINGS_HASH = {SHASH}')"
 
       - name: Cache 24.2 API Code
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         id: cache-242-api-code
         with:
           path:
@@ -439,7 +439,7 @@ jobs:
           twine check dist/*
 
       - name: Upload package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: PyFluent-packages
           path: |
@@ -470,17 +470,17 @@ jobs:
 
     steps:
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Setup Python
         if: ${{ !contains(github.event.pull_request.title, '[skip tests]') }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: ${{ env.MAIN_PYTHON_VERSION }}
 
       - name: Download package
         if: ${{ !contains(github.event.pull_request.title, '[skip tests]') }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: PyFluent-packages
           path: dist
@@ -520,7 +520,7 @@ jobs:
 
       - name: Upload 24.1 Coverage Artifacts
         if: matrix.image-tag == 'v24.1.0'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: coverage_report
           path: ./htmlcov
@@ -532,11 +532,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: ${{ env.MAIN_PYTHON_VERSION }}
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
 
       - name: Display package file list
         run: ls -R
